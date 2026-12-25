@@ -1,0 +1,40 @@
+plugins { id "com.android.application" }
+
+def build = (System.getenv("BUILD_NUMBER") ?: "0") as int
+def storePath = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace "pt.arturpelicho.spectrumexpress"
+    compileSdk 35
+    defaultConfig {
+        applicationId "pt.arturpelicho.spectrumexpress"
+        minSdk 26
+        targetSdk 34
+        versionCode Math.max(1, build)
+        versionName "1.0.${build}"
+    }
+    signingConfigs {
+        release {
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "spectrumexpress"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig storePath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding "UTF-8"
+    }
+    dependenciesInfo { includeInApk false }
+}
+
+dependencies { testImplementation "junit:junit:4.13.2" }

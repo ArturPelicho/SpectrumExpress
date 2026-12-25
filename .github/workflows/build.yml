@@ -1,0 +1,90 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: apk
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Testes e verificação de código
+        run: ./gradlew --no-daemon testReleaseUnitTest lintRelease
+
+      # A chave vem do segredo KEYSTORE_B64/KEYSTORE_PASSWORD, se existir. Caso contrário, usa a que
+      # está num rascunho de release, visível só para quem tem escrita no repositório.
+      - name: Chave de assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_SECRET_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/key"; mkdir -p "$d"
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$d/release.jks"
+            printf '%s' "$KEYSTORE_SECRET_PASSWORD" > "$d/password.txt"
+          else
+            found=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[] | select(.draft and .tag_name=="signing-key") | .id')
+            if [ -n "$found" ]; then
+              gh release download signing-key --dir "$d"
+            elif [ -n "$(gh release list --exclude-drafts --limit 1)" ]; then
+              echo "::error::Já há versões publicadas mas a chave desapareceu. Uma chave nova impediria os updates."; exit 1
+            else
+              openssl rand -hex 24 | tr -d '\n' > "$d/password.txt"
+              keytool -genkeypair -keystore "$d/release.jks" -storetype PKCS12 -alias spectrumexpress -keyalg RSA -keysize 3072 \
+                -validity 12000 -dname "CN=SpectrumExpress" -storepass:file "$d/password.txt" -keypass:file "$d/password.txt"
+              gh release create signing-key --draft --title "NÃO PUBLICAR: chave de assinatura" \
+                --notes "Chave que assina os APK. Não publicar nem apagar: sem ela os updates deixam de instalar." "$d/release.jks" "$d/password.txt"
+            fi
+          fi
+          pw=$(cat "$d/password.txt"); echo "::add-mask::$pw"
+          echo "KEYSTORE_FILE=$d/release.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$pw" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk SpectrumExpress.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs SpectrumExpress.apk
+
+      - name: Ativar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir a app num emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 ci/smoke.py SpectrumExpress.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecra
+          path: shots/
+
+      - name: Publicar versão
+        run: |
+          printf '%s\n' "$(git log -1 --pretty=%B)" > notes.txt
+          gh release create "v1.0.$BUILD_NUMBER" SpectrumExpress.apk --target "$GITHUB_SHA" --title "SpectrumExpress 1.0.$BUILD_NUMBER" --notes-file notes.txt --latest
