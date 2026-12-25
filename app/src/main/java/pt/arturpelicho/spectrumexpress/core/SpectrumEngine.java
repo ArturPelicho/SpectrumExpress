@@ -45,6 +45,10 @@ public final class SpectrumEngine {
     private byte[] snap;
     private double snapLevel;
     private double blockLevel;
+    // Últimos valores medidos, para o diagnóstico não se perder durante as pausas do sinal.
+    private LoRaDetector.Result keepLora;
+    private int keepAge;
+    private double keepBw, keepPeak;
 
     public SpectrumEngine(double fs, RowListener l) { this.fs = fs; this.listener = l; }
 
@@ -67,6 +71,7 @@ public final class SpectrumEngine {
         envPos = envCount = onCount = 0;
         Arrays.fill(onSpec, 0);
         snap = null; snapLevel = 0; run = 0;
+        keepLora = null; keepAge = 0; keepBw = 0;
     }
 
     private static int clamp(int i) { return Math.max(0, Math.min(N - 1, i)); }
@@ -161,7 +166,9 @@ public final class SpectrumEngine {
         a.floorDb = 10 * Math.log10(Math.max(hint, 1e-14));
         a.levelDb = a.floorDb + a.stats.snrDb;
         a.peakMHz = sel; a.bwHz = selW;
-        if (cnt > 0) {
+        if (cnt < 8) {
+            synchronized (this) { if (keepBw > 0) { a.bwHz = keepBw; a.peakMHz = keepPeak; } }
+        } else {
             double[] x = new double[N];
             for (int i = 0; i < N; i++) {
                 double t = 0; int k = 0;
@@ -176,9 +183,16 @@ public final class SpectrumEngine {
             for (int i = p, gap = 0; i < N && gap < 6; i++) if (x[i] > th) { r = i; gap = 0; } else gap++;
             a.bwHz = Math.max(1, r - l - 3) * fs / N;   // desconta o alisamento
             a.peakMHz = c + ((l + r) / 2.0 - N / 2.0) * fs / N / 1e6;
+            synchronized (this) { if (sel == selMHz && c == centerMHz) { keepBw = a.bwHz; keepPeak = a.peakMHz; } }
         }
         if (iq != null && a.stats.bursts > 0 && a.bwHz > 25000)
             a.lora = LoRaDetector.detect(iq, RING, fs, (a.peakMHz - c) * 1e6);
+        synchronized (this) {
+            if (sel == selMHz && c == centerMHz) {
+                if (a.lora != null && a.lora.found()) { keepLora = a.lora; keepAge = 0; }
+                else if (keepLora != null && ++keepAge <= 20) a.lora = keepLora;
+            }
+        }
         a.guess = SignalClassifier.classify(a.peakMHz, a.bwHz, fs, a.stats, a.lora);
         return a;
     }

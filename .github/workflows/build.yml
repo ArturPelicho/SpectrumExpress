@@ -90,3 +90,30 @@ jobs:
         run: |
           printf '%s\n' "$(git log -1 --pretty=%B)" > notes.txt
           gh release create "v1.0.$BUILD_NUMBER" SpectrumExpress.apk --target "$GITHUB_SHA" --title "SpectrumExpress 1.0.$BUILD_NUMBER" --notes-file notes.txt --latest
+
+  # Instala a versão anterior e atualiza-a pelo botão da própria app.
+  update:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ativar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Descarregar a versão anterior
+        run: |
+          tag=$(gh release list --exclude-drafts --limit 2 --json tagName --jq '.[1].tagName')
+          echo "Anterior: $tag"
+          gh release download "$tag" --pattern '*.apk' --output anterior.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 ci/update.py anterior.apk "v1.0.${{ github.run_number }}"

@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.OutputStream;
@@ -32,7 +33,17 @@ public class MainActivity extends Activity {
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Ui.BG);
         LinearLayout tabs = Ui.chips(this, new String[]{"Wi-Fi", "Bluetooth", "Móvel", "Vibração", "SDR USB", "Info"}, 0, this::open);
-        root.addView(Ui.scrollRow(this, tabs));
+        // Os seis separadores cabem sempre no ecrã.
+        for (int i = 0; i < tabs.getChildCount(); i++) {
+            TextView t = (TextView) tabs.getChildAt(i);
+            t.setTextSize(12.5f);
+            t.setSingleLine(true);
+            t.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 46), i == 5 ? 0.75f : i == 0 ? 0.8f : 1.1f);
+            p.setMargins(Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3));
+            t.setLayoutParams(p);
+        }
+        root.addView(tabs);
         content = new FrameLayout(this);
         root.addView(content, Ui.weight(1));
         setContentView(root);

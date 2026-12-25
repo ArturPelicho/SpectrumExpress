@@ -217,7 +217,7 @@ final class WaterfallView extends View {
             long now = times[head];
             for (int i = 1; i <= 3; i++) {
                 int r = rows * i / 4;
-                if (r < 1 || r >= count) continue;
+                if (r < 1 || r >= count || rows * rh < 80 * d) continue;
                 float y = top + r * rh;
                 double age = (now - times[(head + r) % ROWS]) / 1000.0;
                 paint.setColor(0xCCFFFFFF);

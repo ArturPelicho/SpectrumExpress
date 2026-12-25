@@ -120,7 +120,7 @@ public final class Vibration {
 
     static String guess(Source s, boolean mechanical) {
         double f = s.f0;
-        String rpm = String.format(Locale.US, "%.0f rpm se for 1 impulso por volta", f * 60);
+        String rpm = f > 1000 ? "agudo demais para ser rotação direta" : String.format(Locale.US, "%.0f rpm se for 1 impulso por volta", f * 60);
         double lo = Double.MAX_VALUE;
         for (Peak p : s.peaks) lo = Math.min(lo, p.hz);
         if (Math.abs(f - 50) < 0.7) return "50 Hz: rede elétrica ou motor síncrono";

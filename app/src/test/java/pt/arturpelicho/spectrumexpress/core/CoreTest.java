@@ -35,6 +35,13 @@ public class CoreTest {
         assertEquals(433.375, a.peakMHz, 0.01);
     }
 
+    @Test public void diagnosisSurvivesThePause() {
+        // 31,9 s: a análise cai no fim de uma pausa de 2 s.
+        SpectrumEngine.Analysis a = run(new SimSource(FS), 433.375, 62500, 31.95);
+        assertTrue(a.guess.type, a.guess.type.startsWith("LoRa a ocupar"));
+        assertEquals(62500, a.bwHz, 5000);
+    }
+
     @Test public void allLoraModes() {
         int ok = 0, tot = 0;
         for (double bw : LoRaDetector.BWS) for (int sf = 7; sf <= 11; sf++) {

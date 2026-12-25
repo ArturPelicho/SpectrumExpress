@@ -265,7 +265,7 @@ final class VibrationPage extends Page implements SensorEventListener {
                 ? String.format(Locale.US, "RMS %.1f dBFS · pico %.1f dBFS", 20 * Math.log10(lv.rms + 1e-9), 20 * Math.log10(lv.peak + 1e-9))
                 : String.format(Locale.US, "RMS %.3f %s · pico %.3f", lv.rms, UNITS[mode], lv.peak);
         if (mode == ACC) t += String.format(Locale.US, " (%.2f g)\nVelocidade %.2f mm/s RMS", lv.peak / 9.80665, vel);
-        t += String.format(Locale.US, "%s Fator de crista %.1f · curtose %.1f", mode == ACC ? " ·" : "\n", lv.crest, lv.kurtosis);
+        t += String.format(Locale.US, "%s Fator de crista %.1f · curtose %.1f", mode == ACC ? " ·" : " ·", lv.crest, lv.kurtosis);
         if (!Double.isNaN(selHz)) {
             int c = (int) Math.round(selHz / df), b = Math.max(1, Math.min(av.length - 2, c));
             for (int i = Math.max(1, c - 3); i <= Math.min(av.length - 1, c + 3); i++) if (av[i] > av[b]) b = i;
