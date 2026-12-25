@@ -1,0 +1,11 @@
+INSTRUMENTATION_RESULT: analise=[SIMULAÇÃO] LoRa a ocupar o canal
+Confiança: alta
+Rampas LoRa com BW 62.5 kHz e SF9. Ligado 76% do tempo, cerca de 6.00 s por emissão, pausa de 2.00 s, repete a cada 8.00 s. Ocupação anormal para LoRa: nó preso, repetidor em ciclo ou envio em massa.
+
+Centro 433.3750 MHz (ISM/LPD 433, partilhada com radioamador, canal LPD 13)
+Largura ocupada 63.5 kHz
+Nível -17 dBFS, 25 dB acima do ruído
+7 emissões em 49 s, ocupação 76%
+Ligado 6.00 s, pausa 2.00 s, período 8.00 s (regular)
+INSTRUMENTATION_RESULT: resultado=SEM FALHAS
+INSTRUMENTATION_CODE: -1
