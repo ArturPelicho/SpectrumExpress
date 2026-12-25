@@ -59,7 +59,7 @@ jobs:
 
       - name: Compilar APK
         run: |
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleRelease assembleReleaseAndroidTest
           cp app/build/outputs/apk/release/app-release.apk SpectrumExpress.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs SpectrumExpress.apk
 
@@ -76,13 +76,15 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 ci/smoke.py SpectrumExpress.apk
+          script: bash ci/smoke.sh
 
-      - uses: actions/upload-artifact@v4
+      - name: Guardar capturas no ramo «capturas»
         if: always()
-        with:
-          name: ecra
-          path: shots/
+        run: |
+          [ -d shots ] || exit 0
+          cd shots && git init -q -b capturas && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Capturas da compilação $BUILD_NUMBER"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" capturas
 
       - name: Publicar versão
         run: |

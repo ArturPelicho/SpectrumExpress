@@ -12,7 +12,9 @@ android {
         targetSdk 34
         versionCode Math.max(1, build)
         versionName "1.0.${build}"
+        testInstrumentationRunner "pt.arturpelicho.spectrumexpress.Smoke"
     }
+    testBuildType "release"
     signingConfigs {
         release {
             if (storePath) {
