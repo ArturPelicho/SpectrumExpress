@@ -75,7 +75,7 @@ final class InfoPage extends Page {
                 r = Updater.latest();
                 if (Versions.compare(r.version, version()) > 0)
                     text = String.format(Locale.US, "Há uma versão nova: %s (%.1f MB)\n%s", r.version, r.size / 1e6, r.notes);
-                else { text = "Já tens a versão mais recente (" + r.version + ")."; r = null; }
+                else { text = "Já tens a versão mais recente (" + version() + ")."; r = null; }
             } catch (Exception e) { text = "Não foi possível procurar: " + e.getMessage(); r = null; }
             final String s = text;
             final Updater.Release f = r;

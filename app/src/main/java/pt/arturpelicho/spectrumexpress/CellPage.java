@@ -70,7 +70,7 @@ final class CellPage extends SourcePage {
             } else read(tm.getAllCellInfo());
         } catch (RuntimeException e) { status.setText("O telemóvel recusou a leitura: " + e.getMessage()); return; }
         pushSlots();
-        status.setText(shown.size() + " células." + (serving.isEmpty() ? "" : " Ligado a " + serving + "."));
+        status.setText(shown.size() + (shown.size() == 1 ? " célula." : " células.") + (serving.isEmpty() ? "" : " Ligado a " + serving + "."));
     }
 
     private void read(List<CellInfo> l) {

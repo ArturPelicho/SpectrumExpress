@@ -4,6 +4,10 @@ App Android para analisar redes, ruído rádio e vibração.
 
 **[Descarregar o APK mais recente](https://github.com/ArturPelicho/SpectrumExpress/releases/latest/download/SpectrumExpress.apk)** (Android 8 ou superior)
 
+<img src="https://raw.githubusercontent.com/ArturPelicho/SpectrumExpress/capturas/8_rapido.png" width="270" alt="Separador SDR em modo de simulação, com rampas LoRa no waterfall">
+
+Captura em modo de simulação, tirada no emulador.
+
 | Separador | O que mostra | De onde vem |
 |---|---|---|
 | Wi-Fi | Waterfall por frequência em 2,4, 5 e 6 GHz, canal mais livre, tipo provável | Pesquisas Wi-Fi do Android |

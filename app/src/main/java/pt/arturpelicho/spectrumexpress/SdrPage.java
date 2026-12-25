@@ -197,7 +197,7 @@ final class SdrPage extends Page {
             b.append("\nLigado ").append(SignalClassifier.ms(a.stats.onMs));
             if (a.stats.bursts > 1) b.append(", pausa ").append(SignalClassifier.ms(a.stats.offMs))
                     .append(", período ").append(SignalClassifier.ms(a.stats.periodMs))
-                    .append(a.stats.regular ? " (regular)" : " (irregular)");
+                    .append(a.stats.regular ? " (regular)" : a.stats.bursts < 6 ? " (ainda poucas repetições)" : " (irregular)");
         }
         result.setText(b);
         if (log.size() > 20000) log.subList(0, 5000).clear();

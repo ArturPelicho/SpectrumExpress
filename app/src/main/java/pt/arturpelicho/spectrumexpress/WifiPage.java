@@ -173,7 +173,7 @@ final class WifiPage extends SourcePage {
     }
 
     private String summary() {
-        String s = shown.size() + " redes";
+        String s = shown.size() + (shown.size() == 1 ? " rede" : " redes");
         if (band == 0) {
             int[] ch = {1, 6, 11};
             double best = 1e9; int bc = 1;
